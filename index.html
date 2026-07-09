@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Cowok Terhebatku, Rapaa! 💖</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelPink: {
+                            50: '#FFF0F5',
+                            100: '#FFE4E1',
+                            200: '#FFC0CB',
+                            300: '#FFB6C1',
+                            400: '#FF69B4',
+                            500: '#FF1493',
+                        },
+                        pastelYellow: '#FEF08A',
+                        pastelPurple: '#E9D5FF',
+                        pastelBlue: '#E0F2FE',
+                        pastelRed: '#FEE2E2',
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        quicksand: ['Quicksand', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #FFF0F5;
+            background-image: 
+                radial-gradient(#FFC0CB 10%, transparent 10%),
+                radial-gradient(#FFC0CB 10%, transparent 10%);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            overflow-x: hidden;
+        }
+        .heading-cute { font-family: 'Fredoka', sans-serif; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-heartbeat { animation: heartbeat 1.5s ease-in-out infinite; }
+        .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 3px solid rgba(255, 182, 193, 0.6);
+        }
+        .balloon-btn { transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .balloon-btn:hover { transform: scale(1.2) translateY(-10px); }
+        .cream-drop { border-radius: 0 0 50% 50%; }
+        
+        /* Slide Foto Effect */
+        .slide-fade { display: none; animation: fadeEffect 1.5s; }
+        @keyframes fadeEffect { from { opacity: 0.3; } to { opacity: 1; } }
+
+        /* Music Visualizer */
+        .bar {
+            width: 4px;
+            height: 15px;
+            background-color: #FF69B4;
+            display: inline-block;
+            animation: bounceBar 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes bounceBar { 0% { height: 5px; } 100% { height: 30px; } }
+        .matrix-glow { box-shadow: 0 0 25px rgba(255, 105, 180, 0.4); }
+    </style>
+</head>
+<body class="text-gray-700 min-h-screen relative">
+
+    <!-- OVERLAY UTAMA: EFEK SURPRISE GERBANG UTAMA -->
+    <div id="surprise-overlay" class="fixed inset-0 bg-gradient-to-br from-pastelPink-100 via-white to-pastelPurple z-[999] flex flex-col items-center justify-center text-center p-4">
+        <div class="animate-float max-w-md bg-white/80 border-4 border-pastelPink-300 p-8 rounded-3xl shadow-2xl backdrop-blur-sm">
+            <span class="text-7xl block mb-4 animate-bounce">🎁</span>
+            <h1 class="heading-cute text-3xl md:text-4xl text-pastelPink-500 mb-2">Ada suprisse Spesial Buat Rapaa!</h1>
+            <p class="text-sm text-gray-500 font-semibold mb-6">aku punya sesuatu yang uwaww banget buat kamu. Klik tombol di bawah ya sayang mwhehe! 👇✨</p>
+            <button onclick="openSurprise()" class="w-full bg-gradient-to-r from-pastelPink-400 to-pink-500 hover:from-pastelPink-500 hover:to-pink-600 text-white font-black text-2xl py-6 px-8 rounded-2xl shadow-xl transform hover:scale-105 active:scale-95 transition-all animate-heartbeat">
+                🌸 BUKA KEJUTAN! 🌸
+            </button>
+        </div>
+    </div>
+
+    <!-- Efek Hujan Emoji Latar Belakang -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" id="bg-decorations"></div>
+
+    <!-- AUDIO PLAYER -->
+    <audio id="chrisye-audio" loop>
+        <!-- Diarahkan ke file musik kamu yang ada di folder -->
+        <source src="ssstik.io_1783518132869.mp3.mp4" type="audio/mpeg">
+    </audio>
+
+    <!-- Floating Music Controller -->
+    <div class="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-white/95 p-3 rounded-full shadow-2xl border-2 border-pastelPink-300">
+        <div id="visualizer" class="hidden items-center gap-1 px-2">
+            <div class="bar" style="animation-delay: 0.1s"></div>
+            <div class="bar" style="animation-delay: 0.3s"></div>
+            <div class="bar" style="animation-delay: 0.5s"></div>
+            <div class="bar" style="animation-delay: 0.2s"></div>
+        </div>
+        <button id="music-btn" class="bg-pastelPink-400 text-white p-4 rounded-full shadow-lg hover:bg-pastelPink-500 transition-all focus:outline-none" title="Putar/Jeda Musik 🎵">
+            <i class="fas fa-play text-xl" id="music-icon"></i>
+        </button>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="main-content" class="opacity-0 transition-opacity duration-1000 relative z-10 max-w-4xl mx-auto px-4 py-8">
+
+        <!-- 1. HERO HEADER & FOTO SLIDER -->
+        <header class="text-center my-8 animate-float">
+            <div class="inline-block relative max-w-xs w-full mb-6">
+                <span class="absolute -top-12 left-1/2 -translate-x-1/2 text-6xl z-20 animate-bounce">👑</span>
+                
+                <!-- Polaroid Frame -->
+                <div class="bg-white p-4 pb-8 rounded-lg shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-500 border border-gray-200">
+                    <div class="relative w-64 h-64 mx-auto rounded overflow-hidden bg-pastelPink-50">
+                        <!-- FOTO DISESUAIKAN DENGAN FORMAT .jpg.jpeg SESUAI VS CODE KAMU -->
+                        <img src="1002122238.jpg.jpeg" alt="gantengnya super ultra megapixel" class="slide-fade w-full h-full object-cover">
+                        <img src="1002122239.jpg.jpeg" alt="Rapaa ini lucu" class="slide-fade w-full h-full object-cover">
+                        <img src="1002122235.jpg.jpeg" alt="tiduran bareng ceritanya hehe" class="slide-fade w-full h-full object-cover">
+                        <img src="1002122234.jpg.jpeg" alt="AKU SUKA FOTO INI, GANTENG MAXIMAL" class="slide-fade w-full h-full object-cover">
+                    </div>
+                    <div class="mt-4 font-bold text-gray-700 italic font-quicksand text-center">
+                        👦🏻 My Special Boy: Rapaa 💖
+                    </div>
+                </div>
+                
+                <span class="absolute -bottom-6 -left-6 text-5xl">✨</span>
+                <span class="absolute -bottom-6 -right-6 text-5xl">🥰</span>
+            </div>
+            
+            <h1 class="heading-cute text-5xl md:text-7xl text-pastelPink-500 tracking-wide drop-shadow-md mb-2">
+                HAPPY BIRTHDAY RAPAA! 🎉
+            </h1>
+            <p class="text-lg md:text-2xl font-bold text-pastelPink-400 mt-2">
+                ~ Hari ini spesial banget karena ini hari lahirnya cowok terhebat kesayangan akuww~
+            </p>
+
+            <!-- Countdown Timer -->
+            <div class="mt-6 glass p-6 rounded-3xl inline-block shadow-lg max-w-md mx-auto">
+                <p class="text-sm font-bold uppercase text-pastelPink-500 mb-2 tracking-wider">Detik-Detik Rapaa Makin Dewasa & Keren 🎂</p>
+                <div class="flex justify-center gap-4 text-center">
+                    <div class="bg-pastelPink-200 p-3 rounded-2xl w-20 shadow-inner">
+                        <span id="countdown-days" class="heading-cute text-2xl font-bold text-white block">00</span>
+                        <span class="text-xs text-pastelPink-500 font-bold">Hari</span>
+                    </div>
+                    <div class="bg-pastelYellow p-3 rounded-2xl w-20 shadow-inner">
+                        <span id="countdown-hours" class="heading-cute text-2xl font-bold text-amber-600 block">00</span>
+                        <span class="text-xs text-amber-700 font-bold">Jam</span>
+                    </div>
+                    <div class="bg-pastelPurple p-3 rounded-2xl w-20 shadow-inner">
+                        <span id="countdown-minutes" class="heading-cute text-2xl font-bold text-purple-600 block">00</span>
+                        <span class="text-xs text-purple-700 font-bold">Menit</span>
+                    </div>
+                    <div class="bg-pastelBlue p-3 rounded-2xl w-20 shadow-inner">
+                        <span id="countdown-seconds" class="heading-cute text-2xl font-bold text-blue-600 block">00</span>
+                        <span class="text-xs text-blue-700 font-bold">Detik</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. THE MEGA PINK LOVE MATRIX PORTAL -->
+        <section class="glass p-8 rounded-3xl shadow-xl my-12 text-center relative overflow-hidden matrix-glow">
+            <h2 class="heading-cute text-3xl md:text-4xl text-pastelPink-500 mb-2">
+                🌸 The Pink flowers Matrix 🌸
+            </h2>
+            <p class="text-sm text-gray-500 mb-6 font-semibold">
+                Klik/Ketuk layar Matrix di bawah untuk meledakkan hujan Bunga Sakura indah! 🌸✨
+            </p>
+
+            <div class="relative w-full h-[320px] md:h-[400px] bg-black/95 rounded-2xl overflow-hidden border-4 border-pastelPink-300">
+                <canvas id="loveMatrixCanvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+                <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-pastelPink-500/90 text-white text-xs px-4 py-2 rounded-full font-bold animate-bounce pointer-events-none">
+                    TAP UNTUK LEDAKAN SAKURA 🌸
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SURAT CINTA TYPEWRITER -->
+        <section class="glass p-8 rounded-3xl shadow-xl my-12 relative overflow-hidden">
+            <h2 class="heading-cute text-2xl md:text-3xl text-pastelPink-500 mb-4 flex items-center gap-2">
+                <i class="fas fa-envelope-open-text text-pastelPink-400"></i> Surat Rahasia Buat Rapaa Ganteng my mine kisah gueh
+            </h2>
+            <div class="bg-white p-6 rounded-2xl border-2 border-pastelPink-200 shadow-inner min-h-[180px] relative">
+                <p id="typewriter-text" class="text-md md:text-lg leading-relaxed text-gray-700 font-semibold"></p>
+                <span class="inline-block w-2 h-5 bg-pastelPink-400 animate-pulse ml-1" id="typing-cursor"></span>
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button onclick="restartTyping()" class="bg-pastelPink-300 text-white font-bold px-4 py-2 rounded-xl hover:bg-pastelPink-400 transition-all shadow-md text-xs">
+                    <i class="fas fa-redo mr-1"></i> Baca Lagi
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. KUE ULTAH INTERAKTIF MEGAH -->
+        <section class="glass p-8 rounded-3xl shadow-xl my-12 text-center">
+            <h2 class="heading-cute text-2xl md:text-3xl text-pastelPink-500 mb-2">
+                ✨ Special Birthday Cake Just For Rapaa ✨
+            </h2>
+            <p class="text-sm text-gray-500 mb-6">Sebuah mahakarya kue virtual super manis dari Bila! Coba klik topping hiasannya ya!</p>
+            
+            <div class="bg-white/60 p-8 rounded-2xl border-2 border-dashed border-pastelPink-300 inline-block relative max-w-lg w-full">
+                <div class="flex justify-center gap-4 mb-6">
+                    <button onclick="triggerCakeTopping('🍓 Stroberi Manis!', 'Semoga hari-hari Rapaa selalu semanis stroberi ini!')" class="text-4xl hover:scale-125 transition-transform">🍓</button>
+                    <button onclick="triggerCakeTopping('🍫 Cokelat Premium!', 'Rapaa itu kayak cokelat, selalu menenangkan pas Bila lagi pusing.')" class="text-4xl hover:scale-125 transition-transform">🍫</button>
+                    <button onclick="triggerCakeTopping('✨ Taburan Bintang!', 'Tetap bersinar ya sayang, jadi orang hebat kesayangan Bila!')" class="text-4xl hover:scale-125 transition-transform">✨</button>
+                    <button onclick="triggerCakeTopping('🍒 Ceri Kebahagiaan!', 'Ceri ini pelengkap kue, sama kaya Rapaa pelengkap hidup Bila.')" class="text-4xl hover:scale-125 transition-transform">🍒</button>
+                </div>
+
+                <div id="cake-display" class="bg-white py-2 px-4 rounded-full border border-pastelPink-200 text-sm font-bold text-pastelPink-400 min-h-[30px] mb-4 inline-block">
+                    Klik topping di atas untuk menghias ucapan!
+                </div>
+
+                <div class="flex flex-col items-center justify-center mt-4">
+                    <div class="w-28 h-10 bg-pastelPink-200 rounded-t-xl relative border-2 border-white shadow-sm flex items-center justify-center">
+                        <div class="absolute bottom-0 w-full h-3 bg-white/40 cream-drop"></div>
+                        <span class="text-xs font-bold text-white">LOVE</span>
+                    </div>
+                    <div class="w-40 h-12 bg-pastelYellow rounded-t-xl relative border-2 border-white shadow-md flex items-center justify-center -mt-1">
+                        <div class="absolute bottom-0 w-full h-4 bg-white/40 cream-drop"></div>
+                        <span class="text-xs font-bold text-amber-700">RAPAA</span>
+                    </div>
+                    <div class="w-56 h-16 bg-pastelBlue rounded-t-xl relative border-2 border-white shadow-lg flex items-center justify-center -mt-1">
+                        <div class="absolute bottom-0 w-full h-5 bg-white/40 cream-drop"></div>
+                        <span class="heading-cute text-sm font-bold text-blue-700 tracking-widest">UNTIL FOREVER</span>
+                    </div>
+                    <div class="w-64 h-3 bg-pastelPurple rounded-full shadow-md"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ALASAN KENAPA BILA BERUNTUNG -->
+        <section class="my-12">
+            <h2 class="heading-cute text-2xl md:text-3xl text-pastelPink-500 text-center mb-8 flex justify-center items-center gap-2">
+                <i class="fas fa-heart text-pastelPink-400"></i> Alasan Kenapa Aku Beruntung Punya Kamu 👑
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-3xl border-4 border-pastelRed hover:rotate-1 transition-all shadow-lg flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <span class="text-4xl block mb-3">💪🏻</span>
+                        <h3 class="heading-cute text-xl text-red-500 mb-2">Kamu Mandiri & Kuat</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Karna kamu mandiri, anak yang kuat, dan selalu baik ke semua orang yang ada di sekitar kamu.</p>
+                    </div>
+                    <span class="text-right text-xs font-bold text-red-400 mt-2">Proud of you bgt! ❤️</span>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border-4 border-pastelYellow hover:-rotate-1 transition-all shadow-lg flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <span class="text-4xl block mb-3">🥰</span>
+                        <h3 class="heading-cute text-xl text-amber-600 mb-2">Pemberi Bahagia</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Karna kamu selalu bikin aku ngerasa bahagia banget setiap waktu yang pernah kamu kasih buat aku, dan perhatian kecil kamu bikin aku ngerasa seneng banget.</p>
+                    </div>
+                    <span class="text-right text-xs font-bold text-amber-500 mt-2">My Happiness ✨</span>
+                </div>
+                <div class="bg-white p-6 rounded-3xl border-4 border-pastelBlue hover:rotate-1 transition-all shadow-lg flex flex-col justify-between min-h-[220px]">
+                    <div>
+                        <span class="text-4xl block mb-3">🪐</span>
+                        <h3 class="heading-cute text-xl text-blue-600 mb-2">Definisi Sempurna</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Karna kamuu pinterr, kamu rajin, kamu baik, kmu ganteng, ganteng, gantengg bangettt sekali lagi yaaaaaaaaa kamu my type.</p>
+                    </div>
+                    <span class="text-right text-xs font-bold text-blue-500 mt-2">1000/10 Perfect Boy 🏆</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PECAHIN BALON HARAPAN -->
+        <section class="glass p-8 rounded-3xl shadow-xl my-12 text-center">
+            <h2 class="heading-cute text-2xl md:text-3xl text-pastelPink-500 mb-2">
+                🎈 Pecahin Balon Harapan Buat Rapaa!
+            </h2>
+            <p class="text-sm text-gray-500 mb-6">Ketuk balon-balon di bawah ini untuk memunculkan doa terbaik kita!</p>
+            
+            <div class="flex flex-wrap justify-center gap-6 py-6" id="balloon-container">
+                <button onclick="popBalloon(this, 'Semoga jadi anak pinter 🧠✨', '#FEE2E2')" class="balloon-btn bg-red-200 border-4 border-red-300 text-red-700 w-24 h-32 rounded-t-full rounded-b-[40%] flex flex-col items-center justify-center relative shadow-lg focus:outline-none">
+                    <span class="text-3xl">🎈</span> <span class="text-xs font-bold mt-1">Tap Me!</span>
+                    <div class="absolute bottom-[-15px] left-1/2 -translate-x-1/2 w-1 h-4 bg-gray-400"></div>
+                </button>
+                <button onclick="popBalloon(this, 'Semoga kamu sukses 💼🚀', '#FEF08A')" class="balloon-btn bg-pastelYellow border-4 border-amber-300 text-amber-700 w-24 h-32 rounded-t-full rounded-b-[40%] flex flex-col items-center justify-center relative shadow-lg focus:outline-none">
+                    <span class="text-3xl">🎈</span> <span class="text-xs font-bold mt-1">Tap Me!</span>
+                    <div class="absolute bottom-[-15px] left-1/2 -translate-x-1/2 w-1 h-4 bg-gray-400"></div>
+                </button>
+                <button onclick="popBalloon(this, 'Panjang umur & sehat selalu 🎁🎂', '#E9D5FF')" class="balloon-btn bg-pastelPurple border-4 border-purple-300 text-purple-700 w-24 h-32 rounded-t-full rounded-b-[40%] flex flex-col items-center justify-center relative shadow-lg focus:outline-none">
+                    <span class="text-3xl">🎈</span> <span class="text-xs font-bold mt-1">Tap Me!</span>
+                    <div class="absolute bottom-[-15px] left-1/2 -translate-x-1/2 w-1 h-4 bg-gray-400"></div>
+                </button>
+                <button onclick="popBalloon(this, 'Bahagiain mama bapa, dan orang yang kamu sayang <3 👨‍👩‍👦💞', '#E0F2FE')" class="balloon-btn bg-pastelBlue border-4 border-blue-300 text-blue-700 w-24 h-32 rounded-t-full rounded-b-[40%] flex flex-col items-center justify-center relative shadow-lg focus:outline-none">
+                    <span class="text-3xl">🎈</span> <span class="text-xs font-bold mt-1">Tap Me!</span>
+                    <div class="absolute bottom-[-15px] left-1/2 -translate-x-1/2 w-1 h-4 bg-gray-400"></div>
+                </button>
+            </div>
+            <p id="balloon-message" class="text-lg font-bold text-pastelPink-500 mt-4 min-h-[30px] animate-pulse"></p>
+        </section>
+
+        <!-- 7. GACHA VOUCHER CINTA BILA -->
+        <section class="glass p-8 rounded-3xl shadow-xl my-12 text-center">
+            <h2 class="heading-cute text-2xl md:text-3xl text-pastelPink-500 mb-2">
+                🎰 Gacha Keberuntungan dari your kisah Bila
+            </h2>
+            <p class="text-sm text-gray-500 mb-6">Klik tombol gacha buat nentuin hadiah kamu dari aku!</p>
+            <div class="max-w-xs mx-auto bg-white p-6 rounded-3xl border-4 border-pastelPink-300 shadow-md">
+                <div class="text-6xl mb-4 animate-bounce">🎁</div>
+                <div id="gacha-screen" class="bg-gray-100 p-4 rounded-2xl min-h-[80px] flex items-center justify-center border-2 border-dashed border-pastelPink-200">
+                    <span class="text-gray-500 font-bold text-sm" id="gacha-result">Klik SPIN di bawah!</span>
+                </div>
+                <button onclick="spinGacha()" id="gacha-btn" class="mt-6 bg-pastelPink-400 text-white font-bold px-6 py-3 rounded-full hover:bg-pastelPink-500 transition-all shadow-md w-full">
+                    🎰 S P I N
+                </button>
+            </div>
+        </section>
+
+        <!-- 8. TIUP LILIN KUE VIRTUAL -->
+        <section class="glass p-8 rounded-3xl shadow-xl my-12 text-center relative overflow-hidden">
+            <h2 class="heading-cute text-2xl md:text-3xl text-pastelPink-500 mb-2">
+                🎂 Tiup Lilin Kuenya ya sayanggg!
+            </h2>
+            <p class="text-sm text-gray-500 mb-8">Make a wish dulu dalam hati, lalu KLIK api lilin untuk tiupnya!</p>
+
+            <div class="relative inline-block my-8">
+                <div id="candle-flame" onclick="blowCandle()" class="absolute -top-16 left-1/2 -translate-x-1/2 cursor-pointer z-20">
+                    <div class="w-6 h-10 bg-amber-400 rounded-full animate-pulse mx-auto relative shadow-[0_0_20px_#fbbf24]">
+                        <div class="w-3 h-6 bg-yellow-300 rounded-full absolute bottom-1 left-1.5"></div>
+                    </div>
+                    <div class="w-1 h-3 bg-gray-700 mx-auto"></div>
+                </div>
+                <div id="dead-wick" class="absolute -top-8 left-1/2 -translate-x-1/2 hidden z-20">
+                    <div class="w-1 h-3 bg-gray-800 mx-auto"></div>
+                    <div class="text-xs text-gray-400 animate-pulse">asap tipis... ~</div>
+                </div>
+                <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-4 h-8 bg-pastelPurple border-2 border-purple-300 rounded z-10"></div>
+                <div class="w-48 h-32 bg-pastelPink-200 rounded-2xl border-4 border-white shadow-xl relative overflow-hidden flex flex-col justify-end">
+                    <div class="absolute top-0 inset-x-0 h-8 bg-pastelPink-100 flex gap-0.5">
+                        <div class="flex-1 h-12 bg-pastelPink-100 rounded-b-full"></div>
+                        <div class="flex-1 h-10 bg-pastelPink-100 rounded-b-full"></div>
+                        <div class="flex-1 h-14 bg-pastelPink-100 rounded-b-full"></div>
+                    </div>
+                    <div class="h-4 bg-amber-800 opacity-80 w-full"></div>
+                    <div class="h-12 bg-pastelYellow/80 w-full flex items-center justify-center">
+                        <span class="heading-cute text-pastelPink-500 font-bold tracking-wider text-sm">HBD RAPAA 💕</span>
+                    </div>
+                </div>
+                <div class="w-56 h-4 bg-white border-2 border-gray-200 rounded-full shadow-md mx-auto -mt-1"></div>
+            </div>
+            <div id="candle-status" class="text-xl font-bold text-pastelPink-500 mt-4">Lilin sedang menyala! 🔥</div>
+        </section>
+
+        <!-- 9. PERTANYAAN KRUSIAL -->
+        <section class="glass p-8 rounded-3xl shadow-xl my-12 text-center relative overflow-hidden">
+            <h2 class="heading-cute text-2xl md:text-3xl text-pastelPink-500 mb-6">
+                Apakah Bila Pacar Terbaik Sedunia? 🤔
+            </h2>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-6 mt-8 min-h-[100px]" id="proposal-area">
+                <button onclick="acceptLove()" class="bg-green-400 hover:bg-green-500 text-white font-black text-xl px-10 py-5 rounded-2xl shadow-xl transform hover:scale-115 transition-all duration-200 z-10 animate-heartbeat">
+                    IYA BANGET! 😍
+                </button>
+                <button id="runaway-btn" class="bg-pastelPink-400 hover:bg-pastelPink-500 text-white font-bold text-md px-6 py-3 rounded-2xl shadow-md transition-all absolute sm:relative">
+                    Nggak 😜
+                </button>
+            </div>
+        </section>
+
+        <footer class="text-center my-12 text-pastelPink-400 font-semibold text-sm">
+            <p>Dibuat dengan segenap cinta dan kebanggaan oleh Bila buat Rapaa. 💕</p>
+            <p class="mt-2 text-xs opacity-75">&copy; 2026 aku Sayang Rapaa Selamanya.</p>
+        </footer>
+    </div>
+
+    <!-- CUSTOM PASTEL MODAL TEMPLATE -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border-8 border-pastelPink-200 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="text-6xl mb-4" id="modal-emoji">💖</div>
+            <h3 class="heading-cute text-2xl text-pastelPink-500 mb-3" id="modal-title">Judul</h3>
+            <p class="text-gray-600 mb-6 whitespace-pre-line" id="modal-body">Pesan</p>
+            <button onclick="closeModal()" class="bg-pastelPink-400 text-white font-bold px-6 py-2.5 rounded-full hover:bg-pastelPink-500 transition-all w-full">
+                Sip, Makasih Bila Cantik! 😘
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const myAudio = document.getElementById('chrisye-audio');
+        let isMusicPlaying = false;
+
+        // FUNGSI UNTUK OVERLAY GERBANG UTAMA (SURPRISE EFEK MERIAH)
+        function openSurprise() {
+            // Hilangkan overlay layar utama
+            document.getElementById('surprise-overlay').classList.add('hidden');
+            
+            // Munculkan konten utama dengan efek fade-in yang megah
+            const mainContent = document.getElementById('main-content');
+            mainContent.classList.remove('opacity-0');
+            mainContent.classList.add('opacity-100');
+            
+            // Mainkan audio otomatis dari file lokal kamu!
+            myAudio.play().then(() => {
+                isMusicPlaying = true;
+                updateMusicUI();
+            }).catch(err => console.log("Audio play blocked atau gagal:", err));
+
+            // MERIAH: Ledakan Konfeti Besar-besaran 3 kali berturut-turut!
+            let duration = 3 * 1000;
+            let end = Date.now() + duration;
+
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+            
+            startTyping();
+        }
+
+        // Slideshow Otomatis Foto Rapaa (.jpg.jpeg)
+        let slideIndex = 0;
+        function showSlides() {
+            let slides = document.getElementsByClassName("slide-fade");
+            for (let i = 0; i < slides.length; i++) { slides[i].style.display = "none"; }
+            slideIndex++;
+            if (slideIndex > slides.length) { slideIndex = 1 }
+            if(slides[slideIndex-1]) { slides[slideIndex-1].style.display = "block"; }
+            setTimeout(showSlides, 3000);
+        }
+
+        // Countdown target
+        const targetDate = new Date();
+        targetDate.setHours(23, 59, 59, 999);
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = targetDate.getTime() - now;
+            if (difference < 0) return;
+            document.getElementById('countdown-days').innerText = String(Math.floor(difference / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById('countdown-hours').innerText = String(Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+            document.getElementById('countdown-minutes').innerText = String(Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            document.getElementById('countdown-seconds').innerText = String(Math.floor((difference % (1000 * 60)) / 1000)).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+
+        // Music UI Switcher
+        function updateMusicUI() {
+            const icon = document.getElementById('music-icon');
+            const visualizer = document.getElementById('visualizer');
+            if(isMusicPlaying) {
+                icon.className = 'fas fa-pause text-xl text-pastelPink-500';
+                visualizer.classList.remove('hidden'); visualizer.classList.add('flex');
+            } else {
+                icon.className = 'fas fa-play text-xl';
+                visualizer.classList.add('hidden'); visualizer.classList.remove('flex');
+            }
+        }
+
+        document.getElementById('music-btn').addEventListener('click', () => {
+            if (isMusicPlaying) {
+                myAudio.pause(); isMusicPlaying = false; updateMusicUI();
+            } else {
+                myAudio.play().then(() => { isMusicPlaying = true; updateMusicUI(); });
+            }
+        });
+
+        // Typewriter Surat Cinta
+        const textToType = "Hai Rapaa sayang! Selamat ulang tahun yaaa untuk cowok paling hebat kesayangananku. Hari ini adalah hari favoritku karena hari ini adalah hari lahirnya manusia ter-ganteng, ter-rajin, yang untungnya milik aku seutuhnya. Makasih ya udah selalu sabar menghadapi segala tingkah ajaibku, selalu dengerin ceritaku, dan selalu meluangkan waktu buat aku di sela kesibukan kamu. \n\nDi usia baru ini, aku cuma mau bilang kalau aku bangga banget punya kamu. Tetap jadi orang baik yang kuat dan mandiri ya! Jangan pernah merasa sendiri, karena ada Bila di sini yang bakal selalu ada di samping kamu, ngedukung semua mimpi-mimpi kamu, dan jadi support system nomor satu buat kamu apa pun keadaannya. Semangat terus sayangku, I love you so much more than words can say! 💖✨";
+        let typingIndex = 0; let isTyping = false;
+
+        function startTyping() {
+            if (isTyping) return;
+            isTyping = true; typingIndex = 0;
+            document.getElementById('typewriter-text').innerHTML = '';
+            document.getElementById('typing-cursor').style.display = 'inline-block';
+            type();
+        }
+
+        function type() {
+            if (typingIndex < textToType.length) {
+                let char = textToType.charAt(typingIndex);
+                document.getElementById('typewriter-text').innerHTML += char === '\n' ? '<br>' : char;
+                typingIndex++; setTimeout(type, 40);
+            } else { isTyping = false; document.getElementById('typing-cursor').style.display = 'none'; }
+        }
+        function restartTyping() { isTyping = false; startTyping(); }
+
+        // Cake Topping Interaction
+        function triggerCakeTopping(name, text) {
+            document.getElementById('cake-display').innerText = `${name} : ${text}`;
+            confetti({ particleCount: 30, spread: 60 });
+        }
+
+        // Balon Popper Interaction
+        function popBalloon(element, message, color) {
+            element.style.transform = 'scale(0)'; element.style.opacity = '0'; element.style.pointerEvents = 'none';
+            confetti({ particleCount: 40, spread: 70, colors: [color, '#FFB6C1', '#FFFFFF'] });
+            document.getElementById('balloon-message').innerText = `🎈 Harapan Terbuka: "${message}"`;
+        }
+
+        // Gacha Spin
+        const vouchers = [
+            "👩‍❤️‍👨 Seumur hidup selamanya sama Bilaa!",
+            "💍 Nikah sama Bilaa! (Aamiin paling kencang)",
+            "🎁 Dapet hadiah dari bilaa!",
+            "🤗 Dapet hug dari bilaa!",
+            "🎬 Dapet tiket nobi bareng bilaa!",
+            "🍕 Dapet tiket makann bareng bilaa!"
+        ];
+
+        function spinGacha() {
+            const btn = document.getElementById('gacha-btn'); const screen = document.getElementById('gacha-result');
+            btn.disabled = true; screen.innerText = "Mengacak takdir cinta... 🎰";
+            let ticks = 0;
+            const interval = setInterval(() => {
+                screen.innerText = vouchers[Math.floor(Math.random() * vouchers.length)];
+                ticks++;
+                if (ticks > 15) {
+                    clearInterval(interval);
+                    const finalPrize = vouchers[Math.floor(Math.random() * vouchers.length)];
+                    screen.innerText = finalPrize; btn.disabled = false;
+                    confetti({ particleCount: 80, spread: 80 });
+                    showCustomModal('Hadiah Spesial Buat Rapaa! 🎰', `Yey! Kamu mendapatkan:\n\n"${finalPrize}"\n\nJangan lupa di-screenshot ya ganteng, terus klaim langsung ke Bila!`, '🎟️');
+                }
+            }, 100);
+        }
+
+        // Blow Candle Logic
+        let candleBlown = false;
+        function blowCandle() {
+            if (candleBlown) return;
+            candleBlown = true;
+            document.getElementById('candle-flame').classList.add('hidden');
+            document.getElementById('dead-wick').classList.remove('hidden');
+            document.getElementById('candle-status').innerText = "YAY! Rapaa berhasil tiup lilin! 🎉";
+            document.getElementById('candle-status').className = "text-xl font-bold text-emerald-500 mt-4 animate-bounce";
+            confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            setTimeout(() => {
+                showCustomModal('Selamat Ulang Tahun Rapaa Sayang! 🎂', 'Semoga semua impian besar kamu dipermudah jalannya, selalu dikelilingi kebahagiaan, panjang umur, dan pastinya awet terus sama Bila selamanya. I love you!', '🥳');
+            }, 800);
+        }
+
+        // Tombol Kabur "Nggak" Logic
+        const runawayBtn = document.getElementById('runaway-btn'); const proposalArea = document.getElementById('proposal-area');
+        function moveButton() {
+            const areaRect = proposalArea.getBoundingClientRect(); const btnRect = runawayBtn.getBoundingClientRect();
+            const maxX = areaRect.width - btnRect.width; const maxY = areaRect.height - btnRect.height;
+            const randomX = Math.max(10, Math.floor(Math.random() * maxX)); const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+            runawayBtn.style.position = 'absolute'; runawayBtn.style.left = `${randomX}px`; runawayBtn.style.top = `${randomY}px`;
+        }
+        runawayBtn.addEventListener('mouseenter', moveButton);
+        runawayBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveButton(); });
+
+        function acceptLove() {
+            confetti({ particleCount: 200, spread: 100 });
+            showCustomModal('YEAAAY! AKU TAHU KAMU PASTI PILIH IYA! 🥰', 'Hehehe makasih ya Rapaa sayang udah mengakui kalau Bila emang pacar terbaik sedunia! Janji deh bakal bikin kamu bahagia terus!', '🎉❤️✨');
+        }
+
+        function showCustomModal(title, body, emoji = '💖') {
+            document.getElementById('modal-title').innerText = title; document.getElementById('modal-body').innerText = body;
+            document.getElementById('modal-emoji').innerText = emoji; document.getElementById('custom-modal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+
+        // ==========================================
+        // CANVAS: INTERACTIVE LOVE MATRIX
+        // ==========================================
+        const canvas = document.getElementById('loveMatrixCanvas'); const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = canvas.parentElement.clientWidth; canvas.height = canvas.parentElement.clientHeight; }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        const matrixChars = ["R", "A", "P", "A", "A", "B", "I", "L", "A", "❤", "💖", "🌸", "✨", "💕", "⭐"];
+        const fontSize = 16; let columns = Math.floor(canvas.width / fontSize); let drops = [];
+        for (let i = 0; i < columns; i++) { drops[i] = Math.random() * -100; }
+
+        class SakuraParticle {
+            constructor(x, y) {
+                this.x = x; this.y = y; this.size = Math.random() * 10 + 8;
+                this.speedX = Math.random() * 8 - 4; this.speedY = Math.random() * -8 - 4;
+                this.gravity = 0.2; this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 6 - 3; this.alpha = 1;
+                this.fadeSpeed = Math.random() * 0.01 + 0.005;
+            }
+            update() { this.x += this.speedX; this.speedY += this.gravity; this.y += this.speedY; this.rotation += this.rotationSpeed; this.alpha -= this.fadeSpeed; }
+            draw() {
+                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rotation * Math.PI / 180); ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = "#FFB6C1"; ctx.beginPath(); ctx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#FF69B4"; ctx.beginPath(); ctx.ellipse(0, 0, this.size * 0.5, this.size * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        }
+        let particles = [];
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left; const clickY = e.clientY - rect.top;
+            for (let i = 0; i < 40; i++) { particles.push(new SakuraParticle(clickX, clickY)); }
+            confetti({ particleCount: 35, spread: 60, origin: { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight } });
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            const rect = canvas.getBoundingClientRect(); const touch = e.touches[0];
+            const clickX = touch.clientX - rect.left; const clickY = touch.clientY - rect.top;
+            for (let i = 0; i < 40; i++) { particles.push(new SakuraParticle(clickX, clickY)); }
+        });
+
+        function animateMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.08)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = `bold ${fontSize}px 'Fredoka'`;
+            for (let i = 0; i < drops.length; i++) {
+                const colors = ["#FFB6C1", "#FFE4E1", "#FF69B4", "#FFF0F5", "#FF1493"];
+                ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+                const char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) { drops[i] = 0; }
+                drops[i]++;
+            }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update(); particles[i].draw();
+                if (particles[i].alpha <= 0) { particles.splice(i, 1); }
+            }
+            requestAnimationFrame(animateMatrix);
+        }
+
+        window.onload = function() {
+            const container = document.getElementById('bg-decorations');
+            const icons = ['❤️', '✨', '👑', '🎈', '⭐', '🌸', '🎉', '🧸'];
+            for (let i = 0; i < 45; i++) {
+                const span = document.createElement('span');
+                span.className = 'absolute text-xl opacity-20 select-none pointer-events-none animate-pulse';
+                span.innerText = icons[Math.floor(Math.random() * icons.length)];
+                span.style.left = `${Math.random() * 95}vw`; span.style.top = `${Math.random() * 95}vh`;
+                container.appendChild(span);
+            }
+            showSlides(); updateCountdown(); animateMatrix();
+        }
+    </script>
+</body>
+</html>
